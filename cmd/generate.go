@@ -47,6 +47,7 @@ type generateOptions struct {
 	title            string
 	author           string
 	language         string
+	splitLevel       int
 }
 
 var generateOps generateOptions
@@ -68,6 +69,7 @@ func init() {
 	flags.StringVarP(&generateOps.title, "title", "t", "", "Title of the book (defaults to filename)")
 	flags.StringVarP(&generateOps.author, "author", "a", "", "Author of the book")
 	flags.StringVarP(&generateOps.language, "language", "l", "en", "Language code (e.g., en, ja, zh)")
+	flags.IntVarP(&generateOps.splitLevel, "split-level", "s", 0, "Start a new section (chapter) at each heading of this level (1-6); 0 keeps a single section")
 
 	if err := generateCmd.MarkFlagRequired("input"); err != nil {
 		cli.LogUnableToMarkFlagAsRequired("input", err)
@@ -109,6 +111,9 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 	markdownDir := filepath.Dir(generateOps.markdownFilename)
 	htmlContent = resolveLocalImageSrcs(htmlContent, markdownDir)
 
+	// Use GitHub-style heading ids so that links written for GitHub resolve
+	htmlContent = githubHeadingIDs(htmlContent)
+
 	// Create ePub
 	if err := createEpub(title, htmlContent); err != nil {
 		return fmt.Errorf("failed to create epub: %w", err)
@@ -125,6 +130,10 @@ func validateGenerateOptions(options generateOptions) error {
 
 	if iohelper.IsFileExist(options.epubFilename) && !options.overwrite {
 		return fmt.Errorf("epub file %s already exists, use option -f to overwrite", options.epubFilename)
+	}
+
+	if options.splitLevel < 0 || options.splitLevel > 6 {
+		return fmt.Errorf("split level %d is invalid, use 0 (no split) or a heading level from 1 to 6", options.splitLevel)
 	}
 
 	return nil
@@ -238,10 +247,17 @@ func createEpub(title, htmlContent string) error {
 		return fmt.Errorf("failed to add cover page: %w", err)
 	}
 
-	// Add the content as a section
-	_, err = e.AddSection(htmlContent, title, "", cssPath)
-	if err != nil {
-		return fmt.Errorf("failed to add section: %w", err)
+	// Add the content as one section, or one section per chapter
+	if generateOps.splitLevel == 0 {
+		if _, err := e.AddSection(htmlContent, title, "", cssPath); err != nil {
+			return fmt.Errorf("failed to add section: %w", err)
+		}
+	} else {
+		for _, c := range splitChapters(htmlContent, generateOps.splitLevel) {
+			if _, err := e.AddSection(c.body, c.title, c.filename, cssPath); err != nil {
+				return fmt.Errorf("failed to add section %s: %w", c.title, err)
+			}
+		}
 	}
 
 	// Download and embed all images referenced in the content

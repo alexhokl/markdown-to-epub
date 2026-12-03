@@ -13,6 +13,7 @@ Taskfile.yml     — Task runner (go-task)
 cmd/
   root.go        — Root cobra command, Execute(), initConfig()
   generate.go    — "generate" subcommand — all core logic
+  split.go       — GitHub-style heading ids and splitting into chapters
   style.css      — Embedded CSS (via //go:embed) for EPUB styling
 ```
 

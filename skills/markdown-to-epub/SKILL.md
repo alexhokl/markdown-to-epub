@@ -51,6 +51,7 @@ All flags belong to the `generate` subcommand.
 | `--title`     | `-t`  | no       | first `# H1`     | EPUB title metadata                          |
 | `--author`    | `-a`  | no       | —                | EPUB author metadata                         |
 | `--language`  | `-l`  | no       | `en`             | BCP 47 language code for the EPUB            |
+| `--split-level` | `-s` | no      | `0`              | Start a new section (chapter) at each heading of this level (1-6); `0` keeps one section |
 
 ## Key Commands
 
@@ -107,6 +108,12 @@ markdown-to-epub generate -i report.md -o report.epub -a "Jane Smith"
 markdown-to-epub generate -i draft.md -o draft.epub -t "Final Title"
 ```
 
+### Split into chapters at each `##` heading
+
+```bash
+markdown-to-epub generate -i notes.md -o notes.epub -s 2
+```
+
 ### Re-generate and overwrite after editing the source
 
 ```bash
@@ -123,6 +130,12 @@ markdown-to-epub generate -i chapter.md -o chapter.epub -f
   downloaded automatically using a `markdown-to-epub/1.0` User-Agent header.
 - **Language codes** — use BCP 47 codes: `en` (English), `ja` (Japanese),
   `zh` (Chinese), `fr` (French), `de` (German), etc.
+- **Chapters** — without `--split-level`, the whole file is one section and the
+  reader's table of contents has a single entry. With `-s N`, each level-N
+  heading starts a section; content before the first one becomes an
+  "Introduction" section. Links to headings in other sections are rewritten.
+- **Heading anchors** — ids follow GitHub's style and keep non-ASCII text
+  (e.g. `#は`), so links written for GitHub resolve.
 - **Output file guard** — without `-f`, the command exits with an error if the
   output file already exists. Always pass `-f` when re-generating.
 - **CSS styling** — the EPUB is styled with an embedded `style.css`; no external

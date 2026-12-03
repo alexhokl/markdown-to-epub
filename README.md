@@ -14,7 +14,25 @@ markdown-to-epub generate -i input.md -o output.epub
 - `-o, --output` - Path to output epub file (required)
 - `-t, --title` - Title of the book (defaults to first H1 heading or filename)
 - `-l, --language` - Language code, e.g., `en`, `ja`, `zh` (default: `en`)
+- `-a, --author` - Author of the book
+- `-s, --split-level` - Start a new section (chapter) at each heading of this
+  level, 1 to 6 (default: `0`, a single section)
 - `-f, --overwrite` - Overwrite existing epub file
+
+## Chapters
+
+By default the whole file becomes one EPUB section, so a reader's table of
+contents shows a single entry. With `-s 2`, every `##` heading starts a new
+section listed in the table of contents; content before the first `##` heading
+becomes an "Introduction" section:
+
+```bash
+markdown-to-epub generate -i notes.md -o notes.epub -s 2
+```
+
+Heading anchors follow GitHub's style (non-ASCII text such as Japanese is
+kept), and links to headings in other sections are rewritten to point at the
+right section.
 
 ## Japanese Language Support
 
