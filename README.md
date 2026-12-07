@@ -18,6 +18,8 @@ markdown-to-epub generate -i input.md -o output.epub
 - `-s, --split-level` - Start a new section (chapter) at each heading of this
   level, 1 to 6 (default: `0`, a single section)
 - `-f, --overwrite` - Overwrite existing epub file
+- `--emoji` - Keep emoji as they are. By default, emoji that e-readers such as
+  Kobo cannot draw are replaced: ⭕ with ○ and ❌ with ×, and U+FE0F is removed
 
 ## Chapters
 

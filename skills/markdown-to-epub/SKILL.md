@@ -52,6 +52,7 @@ All flags belong to the `generate` subcommand.
 | `--author`    | `-a`  | no       | —                | EPUB author metadata                         |
 | `--language`  | `-l`  | no       | `en`             | BCP 47 language code for the EPUB            |
 | `--split-level` | `-s` | no      | `0`              | Start a new section (chapter) at each heading of this level (1-6); `0` keeps one section |
+| `--emoji`     | —     | no       | `false`          | Keep emoji; by default ⭕ → ○, ❌ → × and U+FE0F is removed for e-readers |
 
 ## Key Commands
 
@@ -138,5 +139,8 @@ markdown-to-epub generate -i chapter.md -o chapter.epub -f
   (e.g. `#は`), so links written for GitHub resolve.
 - **Output file guard** — without `-f`, the command exits with an error if the
   output file already exists. Always pass `-f` when re-generating.
+- **Emoji** — e-readers such as Kobo have no emoji font, so by default ⭕ is
+  replaced with ○, ❌ with ×, and U+FE0F is removed. Pass `--emoji` to keep
+  the emoji for readers that can show them.
 - **CSS styling** — the EPUB is styled with an embedded `style.css`; no external
   stylesheet is required.

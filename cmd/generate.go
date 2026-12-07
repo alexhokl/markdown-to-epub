@@ -37,6 +37,22 @@ func (t *userAgentTransport) RoundTrip(req *http.Request) (*http.Response, error
 	return t.base.RoundTrip(r)
 }
 
+// emojiReplacer maps emoji that e-reader fonts lack to plain characters that
+// Japanese fonts have. U+FE0F (emoji presentation selector) is dropped.
+var emojiReplacer = strings.NewReplacer(
+	"\u2B55\uFE0F", "\u25CB",
+	"\u2B55", "\u25CB",
+	"\u274C\uFE0F", "\u00D7",
+	"\u274C", "\u00D7",
+	"\uFE0F", "",
+)
+
+// replaceEmoji replaces emoji that e-readers cannot draw with plain
+// characters, e.g. ⭕ with ○ and ❌ with ×.
+func replaceEmoji(s string) string {
+	return emojiReplacer.Replace(s)
+}
+
 //go:embed style.css
 var defaultCSS string
 
@@ -48,6 +64,7 @@ type generateOptions struct {
 	author           string
 	language         string
 	splitLevel       int
+	emoji            bool
 }
 
 var generateOps generateOptions
@@ -70,6 +87,7 @@ func init() {
 	flags.StringVarP(&generateOps.author, "author", "a", "", "Author of the book")
 	flags.StringVarP(&generateOps.language, "language", "l", "en", "Language code (e.g., en, ja, zh)")
 	flags.IntVarP(&generateOps.splitLevel, "split-level", "s", 0, "Start a new section (chapter) at each heading of this level (1-6); 0 keeps a single section")
+	flags.BoolVar(&generateOps.emoji, "emoji", false, "Keep emoji instead of replacing them with characters e-readers can draw (⭕ → ○, ❌ → ×)")
 
 	if err := generateCmd.MarkFlagRequired("input"); err != nil {
 		cli.LogUnableToMarkFlagAsRequired("input", err)
@@ -88,6 +106,11 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 	content, err := os.ReadFile(generateOps.markdownFilename)
 	if err != nil {
 		return fmt.Errorf("failed to read markdown file: %w", err)
+	}
+
+	// Replace emoji that e-readers such as Kobo cannot draw
+	if !generateOps.emoji {
+		content = []byte(replaceEmoji(string(content)))
 	}
 
 	// Convert Markdown to HTML
