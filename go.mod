@@ -1,12 +1,13 @@
 module github.com/alexhokl/markdown-to-epub
 
-go 1.25.3
+go 1.27.5
 
 require (
 	github.com/alexhokl/helper v0.0.89
 	github.com/go-shiori/go-epub v1.2.1
 	github.com/spf13/cobra v1.9.1
 	github.com/yuin/goldmark v1.7.10
+	github.com/yuin/goldmark-highlighting/v2 v2.0.0-20230729083705-37449abec8cc
 )
 
 require (
@@ -27,7 +28,6 @@ require (
 	github.com/spf13/viper v1.20.1 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
 	github.com/vincent-petithory/dataurl v1.0.0 // indirect
-	github.com/yuin/goldmark-highlighting/v2 v2.0.0-20230729083705-37449abec8cc // indirect
 	go.uber.org/atomic v1.9.0 // indirect
 	go.uber.org/multierr v1.9.0 // indirect
 	golang.org/x/net v0.37.0 // indirect
