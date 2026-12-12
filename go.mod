@@ -6,7 +6,7 @@ require (
 	github.com/alexhokl/helper v0.0.89
 	github.com/go-shiori/go-epub v1.2.1
 	github.com/spf13/cobra v1.9.1
-	github.com/yuin/goldmark v1.7.10
+	github.com/yuin/goldmark v1.8.7
 	github.com/yuin/goldmark-highlighting/v2 v2.0.0-20230729083705-37449abec8cc
 )
 
