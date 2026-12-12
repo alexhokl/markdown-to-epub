@@ -252,10 +252,12 @@ func createEpub(title, htmlContent string) error {
 	defer os.Remove(tmpFile.Name())
 
 	if _, err := tmpFile.WriteString(css); err != nil {
-		tmpFile.Close()
+		_ = tmpFile.Close()
 		return fmt.Errorf("failed to write CSS to temp file: %w", err)
 	}
-	tmpFile.Close()
+	if err := tmpFile.Close(); err != nil {
+		return fmt.Errorf("failed to close temp CSS file: %w", err)
+	}
 
 	// Add CSS to ePub
 	cssPath, err = e.AddCSS(tmpFile.Name(), "style.css")
