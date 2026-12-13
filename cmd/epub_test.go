@@ -404,3 +404,46 @@ func keys(m map[string]string) []string {
 	}
 	return out
 }
+
+func TestCreateEpubRemovesTempCSS(t *testing.T) {
+	dir := useTempDir(t)
+	setGenerateOps(t, generateOptions{epubFilename: filepath.Join(dir, "out.epub"), language: "en"})
+
+	if err := createEpub("Book", "<p>text</p>"); err != nil {
+		t.Fatalf("createEpub returned error: %v", err)
+	}
+	leftovers, err := filepath.Glob(filepath.Join(dir, "epub-style-*.css"))
+	if err != nil {
+		t.Fatalf("failed to glob temp directory: %v", err)
+	}
+	if len(leftovers) != 0 {
+		t.Errorf("temp CSS files not removed: %v", leftovers)
+	}
+}
+
+func TestRemoveFile(t *testing.T) {
+	dir := t.TempDir()
+
+	existing := filepath.Join(dir, "existing.css")
+	writeFile(t, existing, []byte("body {}"))
+	if err := removeFile(existing); err != nil {
+		t.Errorf("removeFile(existing) = %v, want nil", err)
+	}
+	if _, err := os.Stat(existing); !os.IsNotExist(err) {
+		t.Errorf("file should be removed, stat error = %v", err)
+	}
+
+	if err := removeFile(filepath.Join(dir, "missing.css")); err != nil {
+		t.Errorf("removeFile(missing) = %v, want nil", err)
+	}
+
+	nonEmpty := filepath.Join(dir, "non-empty")
+	if err := os.Mkdir(nonEmpty, 0o700); err != nil {
+		t.Fatalf("failed to create directory: %v", err)
+	}
+	writeFile(t, filepath.Join(nonEmpty, "child.css"), []byte("body {}"))
+	err := removeFile(nonEmpty)
+	if err == nil || !strings.Contains(err.Error(), "failed to remove") {
+		t.Errorf("removeFile(non-empty directory) = %v, want removal error", err)
+	}
+}

@@ -205,8 +205,13 @@ tmpFile, err := os.CreateTemp("", "epub-style-*.css")
 if err != nil {
     return fmt.Errorf("failed to create temp CSS file: %w", err)
 }
-defer os.Remove(tmpFile.Name())
+defer func() {
+    err = errors.Join(err, removeFile(tmpFile.Name()))
+}()
 ```
+
+`createEpub` has a named `err` return so the deferred cleanup can report a
+failed removal; `removeFile` ignores a file that is already gone.
 
 ### Modern Go APIs
 

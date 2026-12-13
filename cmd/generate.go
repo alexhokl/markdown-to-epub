@@ -3,7 +3,9 @@ package cmd
 import (
 	"bytes"
 	_ "embed"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -217,7 +219,15 @@ func extractTitleFromMarkdown(content string) string {
 	return ""
 }
 
-func createEpub(title, htmlContent string) error {
+// removeFile deletes path; a file that is already gone is not an error.
+func removeFile(path string) error {
+	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("failed to remove %s: %w", path, err)
+	}
+	return nil
+}
+
+func createEpub(title, htmlContent string) (err error) {
 	// Create a new ePub
 	e, err := epub.NewEpub(title)
 	if err != nil {
@@ -249,7 +259,9 @@ func createEpub(title, htmlContent string) error {
 	if err != nil {
 		return fmt.Errorf("failed to create temp CSS file: %w", err)
 	}
-	defer os.Remove(tmpFile.Name())
+	defer func() {
+		err = errors.Join(err, removeFile(tmpFile.Name()))
+	}()
 
 	if _, err := tmpFile.WriteString(css); err != nil {
 		_ = tmpFile.Close()
