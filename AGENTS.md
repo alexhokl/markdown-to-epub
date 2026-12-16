@@ -73,9 +73,9 @@ task bench             # go test -bench=. -benchmem ./...
 
 ```bash
 task lint
-# or directly:
-golangci-lint run
 ```
+
+It lists every issue, while a plain `golangci-lint run` hides repeated ones.
 
 There is no `.golangci.yml` in the repo; golangci-lint runs with its defaults.
 
