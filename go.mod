@@ -3,7 +3,7 @@ module github.com/alexhokl/markdown-to-epub
 go 1.27.5
 
 require (
-	github.com/alexhokl/helper v0.0.103
+	github.com/alexhokl/helper v0.0.104
 	github.com/go-shiori/go-epub v1.2.1
 	github.com/spf13/cobra v1.9.1
 	github.com/yuin/goldmark v1.8.7
